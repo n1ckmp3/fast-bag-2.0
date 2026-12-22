@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import express, { type Express } from 'express';
 import type { DatabaseSync } from 'node:sqlite';
 import { apiNotFoundHandler, errorHandler } from './middleware/errorHandler.js';
@@ -15,7 +14,7 @@ export interface AppDependencies {
 }
 
 /** Pasta do build do frontend (frontend/dist), relativa à raiz do projeto. */
-const defaultFrontendDist = fileURLToPath(new URL('../../frontend/dist', import.meta.url));
+const defaultFrontendDist = path.resolve(__dirname, '../../frontend/dist');
 
 /**
  * Cria a aplicação Express com dependências injetadas (facilita os testes).

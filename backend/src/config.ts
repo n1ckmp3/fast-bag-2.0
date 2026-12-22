@@ -1,7 +1,6 @@
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-const backendRoot = fileURLToPath(new URL('..', import.meta.url));
+const backendRoot = path.resolve(__dirname, '..');
 
 function parsePort(value: string | undefined): number {
   const parsed = Number(value);

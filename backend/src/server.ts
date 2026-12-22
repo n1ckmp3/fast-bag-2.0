@@ -1,4 +1,4 @@
-import { createApp } from './app.js';
+import { createApp } from './createApp.js';
 import { config } from './config.js';
 import { openDatabase } from './database/index.js';
 import { SimulatedPrinterService } from './services/PrinterService/index.js';

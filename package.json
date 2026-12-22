@@ -4,7 +4,7 @@
   "private": true,
   "description": "FAST BAG 2.0 — Protótipo independente de totem de autoatendimento para check-in e despacho de bagagens.",
   "engines": {
-    "node": ">=24"
+    "node": "24.x"
   },
   "scripts": {
     "dev": "concurrently -k -n api,web -c yellow,cyan \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
@@ -19,5 +19,6 @@
   },
   "devDependencies": {
     "concurrently": "^10.1.0"
-  }
+  },
+  "type": "module"
 }

@@ -1,7 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createApp } from '../src/app.js';
+import { createApp } from '../src/createApp.js';
 import { openDatabase } from '../src/database/index.js';
 import { SimulatedPrinterService } from '../src/services/PrinterService/index.js';
 import { SimulatedSabreIntegration } from '../src/services/SabreIntegration/index.js';

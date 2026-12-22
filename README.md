@@ -204,24 +204,18 @@ Abra `http://localhost:5173`. O log da API confirma `Etapa 7`, `SabreIntegration
 
 > **Banco já existente:** o seed é idempotente e não sobrescreve um SQLite antigo. Se você já rodou uma versão anterior do protótipo, pare o servidor e rode `npm.cmd run db:reset` uma vez para recriar o banco com o seed atual (check-ins + cartões impressos de `FB1001`/`FB1005`, Diego com 2 bagagens grandes e Helena com item de balcão).
 
-### Publicação na nuvem (serviço único)
+### Publicação na nuvem (Vercel)
 
-O backend Express serve a API **e** o build do frontend (`frontend/dist`) — site, `/reservar` e `/api` no mesmo domínio, sem CORS. Para rodar em modo produção localmente:
+**No ar:** https://fast-bag-2-0.vercel.app (projeto `fast-bag-2-0` na conta `nick-cc66`). O mesmo domínio serve o totem, o formulário `/reservar` e a API `/api` — o QR Code da tela de identificação aponta automaticamente para `https://fast-bag-2-0.vercel.app/reservar`.
+
+O deploy usa **Vercel Services** (`vercel.json`): o serviço `frontend` (Vite, `frontend/`) recebe todas as rotas exceto `/api/*` (com fallback de `/reservar` para `index.html`) e o serviço `backend` (framework Express, entrypoint `backend/src/index.ts`, export default do app) recebe `/api/*` no mesmo domínio, sem CORS. O `build` do backend compila com `tsc` e o script `backend/scripts/build-vercel.cjs` substitui `backend/dist/index.js` por um bundle CJS autocontido (Express incluído), então a função não depende de `node_modules` externos.
 
 ```powershell
-npm.cmd run build
-$env:NODE_ENV = "production"; npm.cmd start        # http://127.0.0.1:3001 (ou HOST=0.0.0.0 / PORT=...)
+npx.cmd vercel@latest deploy --prod --yes --project fast-bag-2-0   # republicar (precisa estar logado)
+npm.cmd --prefix backend run build                                  # recria dist/ (inclui o bundle Vercel)
 ```
 
-O repositório inclui `render.yaml` (Render Blueprint, plano free) com Node 24, `HOST=0.0.0.0` e `DEMO_RESERVATION_TTL_MINUTES=120`. Para publicar com subdomínio grátis `https://<nome>.onrender.com`:
-
-1. Envie o projeto para um repositório no GitHub;
-2. Em [render.com](https://render.com), entre com o GitHub e escolha **New → Blueprint** apontando para o repositório (ou abra `https://render.com/deploy?repo=<url-do-repo>`);
-3. O Render roda `buildCommand`/`startCommand` do `render.yaml` e gera o subdomínio grátis com HTTPS.
-
-Observações do plano free do Render: o serviço hiberna após alguns minutos sem acesso (a primeira visita pode levar ~30–60 s); o disco é efêmero, então a cada restart o SQLite é recriado com o seed (as reservas criadas pelo formulário duram até 120 min de qualquer forma); o QR Code da tela de identificação passa a apontar automaticamente para o domínio público (`https://<nome>.onrender.com/reservar`). Variáveis suportadas: `HOST`, `PORT`, `DB_PATH`, `DEMO_RESERVATION_TTL_MINUTES` e `FRONTEND_DIST` (opcional).
-
-Também é possível expor localmente por um túnel HTTPS (ex.: `cloudflared tunnel --url http://127.0.0.1:3001`) quando o PC precisa ficar ligado — o QR usa a URL pública automaticamente.
+Observação importante da Vercel (serverless): o SQLite de demonstração fica em `/tmp/fast-bag.sqlite` (único diretório gravável), é recriado com o seed quando a instância "esfria" e não é compartilhado entre instâncias. Em uso normal de demonstração (pouco tráfego) as reservas criadas pelo formulário persistem no totem enquanto a mesma instância atende as requisições; se a instância reciclar entre criar e usar o código no totem, a reserva criada pode não ser encontrada. Para persistência garantida entre reinícios/instâncias, use o `render.yaml` (Render, plano free, servidor único + disco) ou um banco gerenciado. O backend também continua servindo o build estático localmente em produção (`npm run build && npm start`, porta 3001), útil para túnel local (`cloudflared tunnel --url http://127.0.0.1:3001`).
 
 ### Scripts da raiz
 

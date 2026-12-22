@@ -15,6 +15,9 @@ dist-ssr/
 *.db
 backend/data/
 
+# Vercel
+.vercel/
+
 # Ambiente
 .env
 .env.*
@@ -34,3 +37,6 @@ Thumbs.db
 
 # Temporários
 *.tsbuildinfo
+
+.vercel
+.env*

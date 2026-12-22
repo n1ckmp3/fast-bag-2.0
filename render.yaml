@@ -1,0 +1,20 @@
+# Blueprint do Render (https://render.com/docs/blueprint-spec)
+# Um único Web Service (plano free) serve o site, o formulário /reservar e a API.
+# O SQLite de demonstração é recriado com o seed a cada início/restart do serviço
+# (disco efêmero do plano free) — reservas criadas pelo formulário expiram em 120 min.
+services:
+  - type: web
+    name: fast-bag-2.0
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix backend ci && npm --prefix frontend ci && npm run build
+    startCommand: npm --prefix backend run start
+    envVars:
+      - key: NODE_VERSION
+        value: 24.20.0
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: DEMO_RESERVATION_TTL_MINUTES
+        value: 120
